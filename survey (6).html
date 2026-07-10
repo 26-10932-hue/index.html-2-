@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전문어, 얼마나 이해되고 있을까?</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --ink:#1B2A4A;
+  --ink-soft:#4A5A78;
+  --paper:#F6F3EC;
+  --paper-card:#FFFDF8;
+  --line:#D8D0BE;
+  --jargon:#6B4A3A;
+  --mixed:#2F6F62;
+  --plain:#C4831F;
+  --risk:#AF3B2C;
+  --shadow: 0 1px 0 rgba(27,42,74,0.06), 0 8px 24px -12px rgba(27,42,74,0.25);
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; background:var(--paper); color:var(--ink);
+  font-family:'Pretendard Variable','Pretendard',sans-serif; -webkit-font-smoothing:antialiased; }
+body{
+  background-image:
+    linear-gradient(var(--paper) 0%, var(--paper) 100%),
+    repeating-linear-gradient(180deg, transparent, transparent 38px, rgba(27,42,74,0.035) 39px);
+  min-height:100vh;
+}
+.wrap{ max-width:760px; margin:0 auto; padding:28px 20px 80px; }
+
+.folder-header{ display:flex; align-items:flex-end; justify-content:space-between;
+  border-bottom:3px solid var(--ink); padding-bottom:14px; margin-bottom:28px; gap:16px; }
+.folder-header .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.14em;
+  color:var(--ink-soft); text-transform:uppercase; }
+.folder-header h1{ font-family:'Noto Serif KR',serif; font-weight:900; font-size:26px; line-height:1.35; margin:4px 0 0; }
+.folder-tabs{ display:flex; gap:6px; flex-shrink:0; }
+.folder-tabs button{ font-family:'IBM Plex Mono',monospace; font-size:11px; padding:6px 10px;
+  border:1.5px solid var(--ink); border-bottom:none; border-radius:6px 6px 0 0; color:var(--ink);
+  background:var(--paper-card); transform:translateY(3px); cursor:pointer; }
+.folder-tabs button.active{ background:var(--ink); color:var(--paper-card); transform:translateY(0); }
+
+.card{ background:var(--paper-card); border:1px solid var(--line); border-radius:10px;
+  box-shadow:var(--shadow); padding:26px; margin-bottom:20px; }
+
+.lead{ color:var(--ink-soft); line-height:1.75; font-size:15px; }
+.lead strong{ color:var(--ink); }
+
+.btn{ font-family:'Pretendard Variable',sans-serif; font-weight:700; font-size:15px; padding:13px 22px;
+  border-radius:8px; border:none; cursor:pointer; background:var(--ink); color:var(--paper);
+  transition:transform .12s ease, box-shadow .12s ease; }
+.btn:hover{ transform:translateY(-1px); box-shadow:0 6px 16px -6px rgba(27,42,74,.45); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn-row{ display:flex; gap:10px; margin-top:22px; flex-wrap:wrap; }
+
+.text-card{ border:1px solid var(--line); border-radius:10px; margin-bottom:18px; overflow:hidden; background:var(--paper-card); }
+.text-card .stamp-bar{ padding:14px 20px 0; }
+.stamp{ display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace;
+  font-size:12px; font-weight:600; letter-spacing:.06em; padding:7px 12px; border:2px solid currentColor;
+  border-radius:999px; transform:rotate(-2deg); }
+.stamp.n1{ color:var(--jargon); } .stamp.n2{ color:var(--mixed); } .stamp.n3{ color:var(--plain); }
+.stamp::before{ content:'●'; font-size:8px; }
+
+.scenario-box{ border-left:4px solid var(--ink); background:#FBF9F3; padding:18px 20px;
+  font-size:15.5px; line-height:1.85; color:var(--ink); margin:16px 20px; border-radius:0 8px 8px 0; }
+
+.q-block{ padding:4px 20px 20px; }
+.q-block .q-text{ font-weight:700; font-size:15px; margin-bottom:12px; }
+.opt-row{ display:flex; gap:8px; flex-wrap:wrap; }
+.opt{ flex:1; min-width:120px; text-align:center; padding:11px 8px; border:1.5px solid var(--line);
+  border-radius:8px; cursor:pointer; transition:border-color .12s, background .12s; font-size:13.5px; }
+.opt input{ display:none; }
+.opt:hover{ border-color:var(--ink-soft); }
+.opt.checked{ border-color:var(--ink); background:#EFEAE0; font-weight:700; }
+
+.final-q .opt{ text-align:left; display:flex; align-items:center; gap:10px; }
+.final-q .opt input{ display:inline-block; accent-color:var(--ink); width:16px; height:16px; }
+
+.result-hero{ text-align:center; padding:30px 20px; }
+.advice{ background:#EFEAE0; border-radius:8px; padding:20px; line-height:1.8; font-size:14.5px;
+  border-left:4px solid var(--risk); }
+.advice .label{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em;
+  color:var(--risk); text-transform:uppercase; display:block; margin-bottom:8px; font-weight:700; }
+
+.reveal-table{ width:100%; border-collapse:collapse; font-size:14px; margin-top:6px;}
+.reveal-table td{ padding:10px 8px; border-bottom:1px solid var(--line); }
+.reveal-table td:first-child{ font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); width:80px; }
+.reveal-table .tag{ display:inline-block; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:700; color:#fff; }
+.tag.jargon{ background:var(--jargon); } .tag.mixed{ background:var(--mixed); } .tag.plain{ background:var(--plain); }
+
+.stat-row{ display:flex; gap:14px; margin-bottom:22px; flex-wrap:wrap; }
+.stat-pill{ flex:1; min-width:140px; background:var(--paper-card); border:1px solid var(--line);
+  border-radius:8px; padding:14px 16px; }
+.stat-pill .n{ font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; }
+.stat-pill .l{ font-size:12px; color:var(--ink-soft); margin-top:2px; }
+
+.winner-banner{ display:flex; align-items:center; gap:14px; padding:20px; border-radius:10px;
+  background:var(--ink); color:var(--paper); margin-bottom:20px; }
+.winner-banner .medal{ font-size:30px; }
+.winner-banner .t1{ font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:.75; letter-spacing:.08em; text-transform:uppercase;}
+.winner-banner .t2{ font-family:'Noto Serif KR',serif; font-weight:700; font-size:19px; margin-top:3px;}
+
+.group-card{ border:1px solid var(--line); border-radius:10px; padding:20px 22px; margin-bottom:16px;
+  background:var(--paper-card); }
+.group-card .g-title{ font-family:'Noto Serif KR',serif; font-weight:700; font-size:17px;
+  display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+.g-title .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+.dot.jargon{ background:var(--jargon); } .dot.mixed{ background:var(--mixed); } .dot.plain{ background:var(--plain); }
+
+.metric{ margin-bottom:12px; }
+.metric .m-label{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; color:var(--ink-soft); }
+.metric .m-label b{ color:var(--ink); font-family:'IBM Plex Mono',monospace; }
+.bar-track{ height:10px; background:#EEE9DC; border-radius:99px; overflow:hidden; }
+.bar-fill{ height:100%; border-radius:99px; transition:width .5s ease; }
+.bar-fill.jargon{ background:var(--jargon); } .bar-fill.mixed{ background:var(--mixed); } .bar-fill.plain{ background:var(--plain); }
+
+.empty-state{ text-align:center; padding:50px 20px; color:var(--ink-soft); line-height:1.8; }
+.foot-note{ font-size:12px; color:var(--ink-soft); text-align:center; margin-top:30px; line-height:1.7; }
+
+@media (max-width:520px){
+  .folder-header{ flex-direction:column; align-items:flex-start; }
+  .stat-row{ flex-direction:column; }
+  .opt{ min-width:47%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="folder-header">
+    <div>
+      <span class="eyebrow">공통국어Ⅰ 탐구 · 의료 전문어와 자기결정권</span>
+      <h1 id="pageTitle">셋 중에, 뭐가<br>제일 이해하기 쉬울까?</h1>
+    </div>
+    <div class="folder-tabs">
+      <button id="tabSurvey" class="active">설문</button>
+      <button id="tabResults">결과 보기</button>
+    </div>
+  </div>
+
+  <div id="app"><div class="empty-state">불러오는 중...</div></div>
+
+  <p class="foot-note" id="footNote">이 설문은 익명으로 진행되며, 응답은 학급 전체가 함께 보는 결과 화면에 자동 반영됩니다.</p>
+</div>
+
+<!-- Firebase (응답이 사라지지 않도록 저장하는 무료 클라우드 DB) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   ⚠️ 배포 전 필수: 아래 firebaseConfig 값을 본인의 Firebase 프로젝트
+   값으로 교체하세요. (하단 "설정 방법" 안내 참고)
+   ===================================================================== */
+const firebaseConfig = {
+  apiKey: "여기에_API_KEY_붙여넣기",
+  authDomain: "여기에_PROJECT_ID.firebaseapp.com",
+  projectId: "여기에_PROJECT_ID",
+  storageBucket: "여기에_PROJECT_ID.appspot.com",
+  messagingSenderId: "여기에_숫자ID",
+  appId: "여기에_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* ---------------- 3가지 설명 버전 (같은 상황, 표현 방식만 다름) ---------------- */
+const VERSIONS = {
+  jargon:{
+    name:'전문어 중심 설명',
+    scenario:`검사 결과, 귀하는 총 콜레스테롤 240mg/dL, LDL-콜레스테롤 165mg/dL로 이상지질혈증 소견을 보이고 있습니다. 이는 죽상동맥경화증의 주요 위험인자로, 방치할 경우 관상동맥질환 및 뇌졸중으로 이환될 가능성이 유의하게 상승합니다. 스타틴 계열 약물을 통한 지질강하요법을 권고하며, 복용 중에는 간효소 수치 모니터링이 필요합니다.`
+  },
+  mixed:{
+    name:'전문어 + 쉬운 표현 병행 설명',
+    scenario:`검사 결과, 콜레스테롤 수치가 높게 나왔습니다 (총 콜레스테롤 240, LDL-콜레스테롤 165 — 흔히 '나쁜 콜레스테롤'이라 부르는 수치예요). 의학적으로는 '이상지질혈증'이라고 하는데, 쉽게 말하면 혈관 벽에 기름때가 쌓이는 '죽상동맥경화증'이 진행될 위험이 높다는 뜻입니다. 이대로 두면 심장으로 가는 혈관이 막히는 관상동맥질환이나, 뇌혈관이 막히거나 터지는 뇌졸중으로 이어질 수 있어요. 그래서 콜레스테롤을 낮추는 '스타틴'이라는 약을 권해드립니다. 이 약은 간 수치에 영향을 줄 수 있어서, 복용 중엔 정기적으로 피검사를 통해 간 상태도 함께 확인해야 합니다.`
+  },
+  plain:{
+    name:'쉬운 표현 중심 설명',
+    scenario:`콜레스테롤 수치가 많이 높게 나왔어요. 이대로 두면 혈관이 막혀서 나중에 심장병이나 뇌졸중 같은 위험한 병으로 이어질 수 있어요. 그래서 콜레스테롤을 낮추는 약을 드시는 걸 권해드려요.`
+  }
+};
+
+const EASE_OPTIONS = [
+  {v:'4', t:'매우 쉬웠다'},
+  {v:'3', t:'약간 쉬웠다'},
+  {v:'2', t:'약간 어려웠다'},
+  {v:'1', t:'매우 어려웠다'}
+];
+
+const META = {
+  jargon:{ name:'전문어 중심 설명', cls:'jargon' },
+  mixed: { name:'전문어 + 쉬운 표현 병행', cls:'mixed' },
+  plain: { name:'쉬운 표현 중심 설명', cls:'plain' }
+};
+
+/* ---------------- 라우팅 / 상태 ---------------- */
+let view = 'survey';
+let resultsUnsub = null;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function getOrder(){
+  let saved = sessionStorage.getItem('surveyOrder');
+  if(saved) return saved.split(',');
+  const order = shuffle(['jargon','mixed','plain']);
+  sessionStorage.setItem('surveyOrder', order.join(','));
+  return order;
+}
+
+let state = {
+  step:'form',              // form -> done
+  order: getOrder(),         // 이번 세션에 보여줄 순서 (설명1/2/3에 대응)
+  ease:{ jargon:null, mixed:null, plain:null },
+  easiest:null,               // '1'|'2'|'3' (화면 표시 번호)
+  submitting:false
+};
+
+const app = document.getElementById('app');
+const pageTitle = document.getElementById('pageTitle');
+const footNote = document.getElementById('footNote');
+const tabSurvey = document.getElementById('tabSurvey');
+const tabResults = document.getElementById('tabResults');
+
+tabSurvey.onclick = ()=> switchView('survey');
+tabResults.onclick = ()=> switchView('results');
+
+function switchView(v){
+  view = v;
+  tabSurvey.classList.toggle('active', v==='survey');
+  tabResults.classList.toggle('active', v==='results');
+  if(v==='survey'){
+    pageTitle.innerHTML = '셋 중에, 뭐가<br>제일 이해하기 쉬울까?';
+    footNote.textContent = '이 설문은 익명으로 진행되며, 응답은 학급 전체가 함께 보는 결과 화면에 자동 반영됩니다.';
+    if(resultsUnsub){ resultsUnsub(); resultsUnsub=null; }
+    render();
+  } else {
+    pageTitle.innerHTML = '학급 전체<br>응답 결과';
+    footNote.innerHTML = '응답은 Firestore 데이터베이스에 저장되어 새로고침하거나 다른 기기로 접속해도 사라지지 않고,<br>다른 친구가 응답할 때마다 이 화면의 수치가 실시간으로 갱신돼요.';
+    app.innerHTML = `<div class="empty-state">불러오는 중...</div>`;
+    resultsUnsub = db.collection('responses').orderBy('timestamp','asc').onSnapshot(snap=>{
+      const rows = [];
+      snap.forEach(doc=> rows.push(doc.data()));
+      renderResults(rows);
+    }, err=>{
+      console.error(err);
+      app.innerHTML = `<div class="empty-state">결과를 불러오지 못했어요.<br>코드 상단의 firebaseConfig 설정과 Firestore 보안 규칙을 확인해주세요.</div>`;
+    });
+  }
+}
+
+/* ---------------- 설문 화면 (세 글을 한 페이지에) ---------------- */
+function render(){
+  if(state.step==='form') return renderForm();
+  if(state.step==='done') return renderDone();
+}
+
+function renderForm(){
+  const allEaseAnswered = state.order.every(key=> state.ease[key]);
+  const canSubmit = allEaseAnswered && state.easiest;
+
+  const textsHtml = state.order.map((key,i)=>{
+    const n = i+1;
+    const v = VERSIONS[key];
+    return `
+      <div class="text-card">
+        <div class="stamp-bar"><span class="stamp n${n}">설명 ${n}</span></div>
+        <div class="scenario-box">${v.scenario}</div>
+        <div class="q-block">
+          <div class="q-text">이 설명은 얼마나 이해하기 쉬웠나요?</div>
+          <div class="opt-row">
+            ${EASE_OPTIONS.map(o=>`
+              <label class="opt ${state.ease[key]===o.v?'checked':''}">
+                <input type="radio" name="ease_${key}" value="${o.v}" ${state.ease[key]===o.v?'checked':''}>
+                ${o.t}
+              </label>`).join('')}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  app.innerHTML = `
+    <div class="card">
+      <p class="lead">
+        같은 건강검진 결과를 표현 방식만 다르게 쓴 <strong>세 가지 설명</strong>이에요.
+        어떤 게 전문어 위주인지 쉬운 말 위주인지는 알려드리지 않아요 — 순서도 매번 무작위입니다.
+        각각을 읽고 <strong>이해하기 얼마나 쉬웠는지</strong>만 평가해주세요.
+      </p>
+    </div>
+
+    ${textsHtml}
+
+    <div class="card final-q">
+      <div class="q-text">세 가지 설명 중, 전체적으로 가장 이해하기 쉬웠던 것은 몇 번인가요?</div>
+      ${[1,2,3].map(n=>`
+        <label class="opt ${state.easiest===String(n)?'checked':''}">
+          <input type="radio" name="easiest" value="${n}" ${state.easiest===String(n)?'checked':''}>
+          설명 ${n}
+        </label>`).join('')}
+      <div class="btn-row">
+        <button class="btn" id="submitBtn" ${!canSubmit?'disabled':''}>제출하기</button>
+      </div>
+    </div>
+  `;
+
+  state.order.forEach(key=>{
+    app.querySelectorAll(`input[name="ease_${key}"]`).forEach(inp=>{
+      inp.onchange = (e)=>{ state.ease[key] = e.target.value; render(); };
+    });
+  });
+  app.querySelectorAll(`input[name="easiest"]`).forEach(inp=>{
+    inp.onchange = (e)=>{ state.easiest = e.target.value; render(); };
+  });
+  const submitBtn = document.getElementById('submitBtn');
+  if(submitBtn) submitBtn.onclick = submit;
+}
+
+async function submit(){
+  if(state.submitting) return;
+  state.submitting = true;
+
+  const easeByKey = {};
+  state.order.forEach(key=>{ easeByKey[key] = Number(state.ease[key]); });
+
+  const easiestKey = state.order[Number(state.easiest)-1];
+
+  const payload = {
+    order: state.order,
+    ease: easeByKey,
+    easiest: easiestKey,
+    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  try{
+    await db.collection('responses').add(payload);
+  }catch(err){
+    console.error('저장 실패', err);
+    alert('결과 저장에 실패했어요. 코드 상단의 firebaseConfig 설정을 확인해주세요.\n(콘솔에 자세한 오류가 표시됩니다)');
+    state.submitting = false;
+    return;
+  }
+  state.lastPayload = payload;
+  state.step = 'done';
+  render();
+}
+
+function renderDone(){
+  const p = state.lastPayload;
+  app.innerHTML = `
+    <div class="card result-hero">
+      <p class="lead">응답 완료! 방금 본 설명 1 / 2 / 3이 실제로는 무엇이었는지 공개할게요.</p>
+      <table class="reveal-table">
+        ${state.order.map((key,i)=>`
+          <tr>
+            <td>설명 ${i+1}</td>
+            <td><span class="tag ${key}">${META[key].name}</span> · 이해 난이도 ${p.ease[key]}/4</td>
+          </tr>`).join('')}
+      </table>
+      <p class="lead" style="margin-top:18px; font-size:14px;">
+        가장 이해하기 쉬웠다고 고른 건 <strong>${META[p.easiest].name}</strong> 이었어요.
+      </p>
+    </div>
+    <div class="card advice">
+      <span class="label">이번 탐구가 남기는 조언</span>
+      쉬운 설명은 이해하긴 편하지만 정작 중요한 위험 정보를 가볍게 넘기게 만들 수 있고,
+      전문 용어로만 된 설명은 정확하지만 무슨 뜻인지 와닿지 않을 수 있어요.
+      실제 병원에서 의사 선생님의 설명을 들을 때 모르는 단어나 이해가 안 되는 부분이 나온다면
+      그냥 넘기지 말고, <strong>완전히 이해될 때까지 다시 물어보세요.</strong>
+      그 질문 하나가 내 치료를 스스로 선택할 권리, 즉 자기결정권을 지키는 첫걸음입니다.
+    </div>
+    <div class="btn-row"><button class="btn" id="goResults">우리 반 전체 결과 보러 가기 →</button></div>`;
+  document.getElementById('goResults').onclick = ()=> switchView('results');
+}
+
+/* ---------------- 결과 화면 ---------------- */
+function renderResults(rows){
+  if(rows.length===0){
+    app.innerHTML = `<div class="card empty-state">아직 응답이 없어요.<br>친구들에게 설문 링크를 공유하면 이 화면이 자동으로 채워집니다.</div>`;
+    return;
+  }
+  const total = rows.length;
+  const keys = ['jargon','mixed','plain'];
+
+  const votes = { jargon:0, mixed:0, plain:0 };
+  rows.forEach(r=>{ if(r.easiest) votes[r.easiest]++; });
+  const winner = keys.reduce((a,b)=> votes[a]>=votes[b]?a:b);
+
+  let html = `
+    <div class="winner-banner">
+      <div class="medal">🏆</div>
+      <div>
+        <div class="t1">가장 이해하기 쉬웠다는 응답이 가장 많았던 방식</div>
+        <div class="t2">${META[winner].name} · ${votes[winner]}표 (${(votes[winner]/total*100).toFixed(0)}%)</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-pill"><div class="n">${total}</div><div class="l">전체 응답 수</div></div>
+    </div>`;
+
+  keys.forEach(key=>{
+    const meta = META[key];
+    const votePct = votes[key]/total*100;
+    const easeAvg = avg(rows.map(r=> r.ease[key]));
+
+    html += `
+      <div class="group-card">
+        <div class="g-title"><span class="dot ${key}"></span>${meta.name}</div>
+        <div class="metric">
+          <div class="m-label"><span>"가장 이해하기 쉬웠다" 응답 비율</span><b>${votePct.toFixed(0)}%</b></div>
+          <div class="bar-track"><div class="bar-fill ${key}" style="width:${votePct}%"></div></div>
+        </div>
+        <div class="metric">
+          <div class="m-label"><span>평균 이해 난이도 (1 어려움 ~ 4 쉬움)</span><b>${easeAvg.toFixed(1)}</b></div>
+          <div class="bar-track"><div class="bar-fill ${key}" style="width:${easeAvg/4*100}%"></div></div>
+        </div>
+      </div>`;
+  });
+
+  html += `
+    <div class="card advice" style="margin-top:22px;">
+      <span class="label">읽는 법</span>
+      "쉬운 표현 중심"이 가장 많은 표를 받았다면, 탐구보고서에서 다룬 대로 사람들은 전문어보다
+      쉬운 설명을 훨씬 편하게 느낀다는 뜻이에요. 다만 이 결과만으로는 "이해가 쉬운 설명"이
+      "위험성까지 정확히 전달하는 설명"인지는 알 수 없다는 점 — 그게 보고서가 지적한 딜레마입니다.
+    </div>`;
+
+  app.innerHTML = html;
+}
+
+function avg(arr){ return arr.reduce((a,b)=>a+b,0) / arr.length; }
+
+/* ---------------- 시작 ---------------- */
+switchView('survey');
+</script>
+</body>
+</html>
